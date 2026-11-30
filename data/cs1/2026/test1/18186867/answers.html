@@ -1,47 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Simple Table</title>
+<meta charset="UTF-8">
+<title>Test answers</title>
 </head>
 <body>
-  <details id="reveal">
-    <summary>See answers</summary>
-    <p>Congratulations, you are a cheater! Reconsider your life choices.</p>
-  </details>
-
-  <script>
-    let ctx, timer;
-
-    function start() {
-      ctx = new AudioContext();
-      ctx.resume();
-      const gain = ctx.createGain();
-      gain.gain.value = 0.3;
-      gain.connect(ctx.destination);
-      [220, 277].forEach(freq => {
-        const osc = ctx.createOscillator();
-        osc.type = 'sawtooth';
-        osc.frequency.value = freq;
-        osc.connect(gain);
-        osc.start();
-      });
-      let on = true;
-      timer = setInterval(() => {
-        on = !on;
-        gain.gain.value = on ? 0.3 : 0;
-      }, 1000);
-    }
-
-    function stop() {
-      clearInterval(timer);
-      if (ctx) ctx.close();
-    }
-
-    const details = document.getElementById('reveal');
-    details.querySelector('summary').addEventListener('click', () => {
-      if (!ctx) start();
-    });
-  </script>
+<table border="1">
+<tr><th>Problem</th><th>Answers</th></tr>
+<tr><td>1</td><td>AB</td></tr>
+<tr><td>2</td><td>C</td></tr>
+<tr><td>3</td><td>D</td></tr>
+<tr><td>4</td><td>B</td></tr>
+<tr><td>5</td><td>B</td></tr>
+<tr><td>6</td><td>CD</td></tr>
+<tr><td>7</td><td>C</td></tr>
+<tr><td>8</td><td></td></tr>
+<tr><td>9</td><td></td></tr>
+</table>
 </body>
 </html>
