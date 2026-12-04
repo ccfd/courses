@@ -1,0 +1,108 @@
+---
+number: 11
+course: Computer Science 1
+material: Projects
+---
+
+# List of projects
+
+## 1. Noughts and Crosses
+
+Implement the game of [noughts and crosses](https://en.wikipedia.org/wiki/Tic-tac-toe).
+Every turn, you should display the current state of the board.
+The player should then make a choice by specifying where to place their symbol (board coordinates).
+Implement 2 AIs for the opposing player: (a) random moves and (b) a non-losing strategy.
+
+Advanced version (for fun, not for points): $n \cross n$ board.
+
+## 2. Game of life
+
+Implement [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life).
+The initial state of the game should be read from a file (e.g. using `x` to symbolize the live cells).
+Simulate $n$ iterations on a board of dimensions $w \times h$, where $n$, $w$, and $h$ are dynamic parameters.
+Make the board bi-periodic, meaning it wraps around in the $x$ and $y$ directions.
+
+Advanced version (for fun, not for points): try to detect cycles.
+
+## 3. Matrix operations
+
+Write a program capable of performing simple matrix operations: addition, subtraction, and multiplication.
+The matrices should be read from files (e.g. in the .csv format).
+Verify the compatibility matrix dimensions prior to performing the operations.
+
+Advanced version (for fun, not for points): Find the largest eigenvalue using the [power method](https://en.wikipedia.org/wiki/Power_iteration).
+
+## 4. Monte Carlo integration
+
+Compute the definite integral for some function $f$ using the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_integration)
+
+$$
+I = \int_{a}^b f(x)\,\mathrm{d}x
+$$
+
+1. Determine the rectangle enclosing the function's plot
+2. Generate $n$ random points inside the rectangle
+3. Estimate the integral based on the ratio of points lying below/above the curve defined by $f$ to the rectangle's area
+
+Your code should be able to handle any (sufficiently smooth) function $f : \mathbb{R} \rightarrow \mathbb{R}$ (use a function pointer).
+Make $n$ a dynamic parameter.
+
+## 5. Find-replace
+
+Write a program which can be used to search for occurrences of a string in a text file and replace them with another string.
+The file should be modified in-place.
+
+Advanced version (for fun, not for points): Perform the search using the [Boyer-Moore algorithm](https://en.wikipedia.org/wiki/Boyer%E2%80%93Moore_string-search_algorithm).
+
+## 6. Battleship
+
+Implement the game [Battleship](https://en.wikipedia.org/wiki/Battleship_(game)).
+The player should place their battleships on a board and take turns against the computer.
+Implement 2 AIs for the opposing player: (a) random shots and (b) a sensible strategy (dealer's choice).
+
+## 7. 2048
+
+Implement the [2048](https://www.2048.org/) game.
+The player should input the slide direction from the keyboard, then the updated state of the board should be displayed.
+Start with 2 `2`s in random places.
+
+## 8.
+
+## 9.
+
+## 10.
+
+## 11.
+
+## 12.
+
+## 13.
+
+## 14. Basic cryptographic key exchange*
+
+*This project involves topics not covered in the course, it may require a little bit of research*
+
+Implement the [Diffie–Hellman key exchange](https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange) algorithm ([Computerphile video](https://www.youtube.com/watch?v=NmM9HA2MQGI)).
+Use a (large) 64-bit prime number for $p$.
+Use the obtained shared secret to encrypt a message by `xor`ing them together (pad the message and/or repeat the shared secret as many times as needed).
+Write a decryption function as well.
+
+Advanced version (for fun, not for points): Use a real [symmetric-key algorithm](https://en.wikipedia.org/wiki/Symmetric-key_algorithm) to encrypt the message.
+
+## 15. Most common word*
+
+*This project involves implementing your own associative data structure, which is a more difficult task*
+
+Write a program which reads text from a file and prints the most commonly occurring word.
+The algorithm should be case-insensitive.
+Assume ASCII encoding (1 character is 1 byte).
+Your algorithm should have at most $\mathcal{O}(n\log n)$ time complexity and $\mathcal{O}(n)$ space complexity.
+
+Example: Given the text:
+```
+The quick brown fox jumps over the lazy dog
+```
+The program should print "`the`"
+
+
+Advanced version (for fun, not for points): Print the $n$ most commonly occurring words.
