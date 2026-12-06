@@ -66,19 +66,41 @@ Implement the [2048](https://www.2048.org/) game.
 The player should input the slide direction from the keyboard, then the updated state of the board should be displayed.
 Start with 2 `2`s in random places.
 
-## 8.
+## 8. Histogram
 
-## 9.
+Write a function which displays the [histogram](https://en.wikipedia.org/wiki/Histogram) of some input data.
+The data should be passed as an array (pointer + size).
+The histogram should be displayed as ASCII art in the terminal.
+Additionally, the user should be able to control the number of buckets.
 
-## 10.
+## 9. Restaurant inventory manager
 
-## 11.
+Read a list of recipes from a file.
+The restaurant starts with 100 of every ingredient.
+Cooking a recipe causes the inventory of the ingredients to drop accordingly.
+Input recipes to cook from the command line and track the inventory.
+Display a message if there aren't enough ingredients to cook the recipe.
 
-## 12.
+## 10. Library
 
-## 13.
+Load a database of books from a file.
+Your library program should allow for looking up specific books, as well as queries based on authors, publishing years, etc.
 
-## 14. Basic cryptographic key exchange*
+## 11. Calculator
+
+Write a terminal-based calculator.
+Your program should be able to handle arbitrary expressions involving the basic arithmetic operators (addition, subtraction, multiplication, division), for example `10 + 20 * 2` should produce `50`.
+
+Advanced version (for fun, not for points): parenthesized expressions, for example `(10 + 20) * 2` should produce `60`.
+
+## 12. Vending machine
+
+Simulate a vending machine.
+It should have several types of snacks/drinks in its inventory (the inventory should be tracked).
+Handle cash transactions, including returning change from coins inserted into the machine.
+For example, if five 50gr coins are inserted to buy a drink which costs 2.20zł, one 10gr and one 20gr coin should be given back.
+
+## 13. Basic cryptographic key exchange*
 
 *This project involves topics not covered in the course, it may require a little bit of research*
 
@@ -89,7 +111,7 @@ Write a decryption function as well.
 
 Advanced version (for fun, not for points): Use a real [symmetric-key algorithm](https://en.wikipedia.org/wiki/Symmetric-key_algorithm) to encrypt the message.
 
-## 15. Most common word*
+## 14. Most common word*
 
 *This project involves implementing your own associative data structure, which is a more difficult task*
 
@@ -103,6 +125,5 @@ Example: Given the text:
 The quick brown fox jumps over the lazy dog
 ```
 The program should print "`the`"
-
 
 Advanced version (for fun, not for points): Print the $n$ most commonly occurring words.
