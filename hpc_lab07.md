@@ -1,35 +1,18 @@
-# Lab: Getting Started with Slurm on an HPC Cluster
-
-**Level:** Beginner
-**Time:** About 90–120 minutes
-**Prerequisites:** Basic bash: `cd`, `ls`, `pwd`, `mkdir`, `cat`, `nano` (or another text editor), and running a script.
-**Cluster used in this lab:** `example-host.com`
-
+---
+number: 7
+course: HPC
+material: Labs
+author: J. Gałecki
+title: Lab 7
 ---
 
-## Learning Objectives
+# Lab VII
 
-By the end of this lab you will be able to:
+This lab assumes that you have an active account on the ICM UW HPC infrastructure. If you need help with your account, contact your lab instructor.
 
-1. Log in to an HPC cluster and move files to and from it.
-2. Explain the difference between a **login node** and a **compute node**.
-3. Look at the cluster's resources with `sinfo` and `squeue`.
-4. Run a quick command on a compute node with `srun`.
-5. Write a **batch script** and submit it with `sbatch`.
-6. Ask for CPUs, memory and time for your job.
-7. Monitor, inspect and cancel jobs.
-8. Start an interactive session on a compute node.
-9. Run many similar tasks with a **job array**.
+Extensive documentation and tutorials for this machine are available at [kdm.icm.edu.pl](https://kdm.icm.edu.pl/).
 
-> **Note on conventions**
-> - Lines starting with `$` are commands you type. Don't type the `$` itself.
-> - Replace `yourusername` with your real cluster username.
-> - Job IDs (like `123456`) will be different for you.
-> - Partition names (`debug`, `general`) are examples. Part 2 shows how to find the real names on your cluster.
-
----
-
-## Part 0: Key Ideas Before We Start
+## 1. Key Ideas Before We Start
 
 An HPC cluster is many computers (called **nodes**) connected together and shared by many people.
 
@@ -50,66 +33,64 @@ The basic workflow is always:
 write a script  →  submit it with sbatch  →  wait in the queue  →  job runs  →  read the output file
 ```
 
----
+## 2. Logging In and Moving Files
 
-## Part 1: Logging In and Moving Files
-
-### 1.1 Log in with SSH
+### 2.1 Log in with SSH
 
 From a terminal on your own computer:
 
 ```bash
-$ ssh yourusername@example-host.com
+$ ssh your_user_name@hpc.icm.edu.pl
 ```
 
-The first time, you'll be asked to confirm the server's fingerprint. Type `yes`, then enter your password.
-
-When you're in, check where you are:
+Provide your password and OTP (2FA code).
+When you're in, a welcome message should be displayed.
+You can also explicitly check where you are:
 
 ```bash
 $ hostname
-login01.example-host.com
+login2
 
 $ pwd
-/home/yourusername
+/lu/topola/home/student
 ```
 
 The hostname tells you you're on a **login node**.
 
-### 1.2 Make a working directory for this lab
+### 2.2 Make a working directory for this lab
 
 ```bash
 $ mkdir -p ~/slurm-lab
 $ cd ~/slurm-lab
 ```
 
-### 1.3 Copying files (run these on *your own computer*, not the cluster)
+### 2.3 Copying files (run these on *your own computer*, not the cluster)
+In order to copy files from/onto the cluster, you can use the `scp` command.
+It works very similarly to `cp`.
 
 Copy a file **to** the cluster:
 
 ```bash
-$ scp mydata.csv yourusername@example-host.com:~/slurm-lab/
+$ scp mydata.csv your_user_name@hpc.icm.edu.pl:~/slurm-lab/
 ```
 
 Copy a file **from** the cluster:
 
 ```bash
-$ scp yourusername@example-host.com:~/slurm-lab/results.txt .
+$ scp your_user_name@hpc.icm.edu.pl:~/slurm-lab/results.txt .
 ```
 
 Copy a whole folder (note the `-r`):
 
 ```bash
-$ scp -r myproject/ yourusername@example-host.com:~/slurm-lab/
+$ scp -r myproject/ your_user_name@hpc.icm.edu.pl:~/slurm-lab/
 ```
 
 > **Tip:** Open two terminal windows: one logged in to the cluster and one on your own computer for `scp`.
 
----
+## 3. Looking Around the Cluster
 
-## Part 2: Looking Around the Cluster
-
-### 2.1 What resources exist? — `sinfo`
+### 3.1 What resources exist? — `sinfo`
 
 ```bash
 $ sinfo
@@ -119,17 +100,20 @@ Example output:
 
 ```
 PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
-debug        up      30:00      2   idle node[001-002]
-general*     up 2-00:00:00     20    mix node[003-022]
-general*     up 2-00:00:00      8  alloc node[023-030]
-gpu          up 1-00:00:00      4   idle gpu[01-04]
+topola*      up 7-00:00:00     64 drain* t6-[1-16],t7-[1-16],t8-[1-16],t9-[1-16]
+topola*      up 7-00:00:00     62    mix t1-[1-2,4,6,9-15],t5-[2,5-6,9,11,13],t10-[2,4-7,10-16],t11-[1-4,7,9-10],t12-[1-3,5,12,14-16],t13-[13,15-16],t14-[4,6-16],t15-[2,7,13]
+topola*      up 7-00:00:00     57  alloc t1-[3,5,7-8,16],t5-[1,3-4,7-8,10,12,14-16],t10-[1,3,8-9],t11-[5-6,8,11-15],t12-[4,6-11,13],t13-[1-12,14],t14-[1-3,5],t15-[3,6,9-10,15]
+topola*      up 7-00:00:00      9   idle t11-16,t15-[1,4-5,8,11-12,14,16]
+
 ```
 
 How to read it:
 
 - **PARTITION**: the partition name. The `*` marks the **default** partition (used if you don't pick one).
-- **TIMELIMIT**: the longest a job can run there (`2-00:00:00` = 2 days).
+- **TIMELIMIT**: the longest a job can run there (`7-00:00:00` = 7 days).
 - **STATE**: `idle` = free, `mix` = partly used, `alloc` = fully used, `down`/`drain` = unavailable.
+
+Note that `topola` is simply the name of the cluster you have logged onto.
 
 A more detailed, node-by-node view:
 
@@ -137,9 +121,7 @@ A more detailed, node-by-node view:
 $ sinfo -N -l
 ```
 
-> **Write down** the partition names on your cluster. We'll use `debug` for short tests and `general` for normal jobs. Swap in your own names if they differ.
-
-### 2.2 What's running? — `squeue`
+### 3.2 What's running? — `squeue`
 
 See every job on the cluster:
 
@@ -150,10 +132,8 @@ $ squeue
 See only **your** jobs (you'll use this constantly):
 
 ```bash
-$ squeue -u $USER
+$ squeue --me
 ```
-
-`$USER` is a bash variable that holds your username, so you don't have to type it.
 
 Example output:
 
@@ -177,7 +157,9 @@ For pending jobs, the last column shows **why** they're waiting, e.g. `(Resource
 
 ---
 
-## Part 3: Your First Job with `srun`
+## 4. Your First Job with `srun`
+
+### 4.1 `srun`
 
 `srun` runs a single command on a compute node and shows you the output right away. It's great for quick tests.
 
@@ -185,39 +167,112 @@ First, run `hostname` on the login node:
 
 ```bash
 $ hostname
-login01.example-host.com
+login2
 ```
 
 Now ask Slurm to run it on a compute node:
 
 ```bash
-$ srun --partition=debug --time=00:01:00 hostname
-node001.example-host.com
+$ srun --partition topola --account XXX hostname
+t5-13.hpc.icm.edu.pl
 ```
 
-The name changed. Your command ran on a different computer. That's Slurm at work.
+Substitute `XXX` for your allocation ID (displayed in the login message, also available through the [`granty.icm.edu.pl`](http://granty.icm.edu.pl) website).
+This represents the pool of CPU hours granted by the system administrator, which you can draw upon for your computational jobs. 
+
+The name has changed. Your command ran on a different computer. That's Slurm at work!
 
 Try running it on 4 tasks at once:
 
 ```bash
-$ srun --partition=debug --time=00:01:00 --ntasks=4 hostname
-node001.example-host.com
-node001.example-host.com
-node001.example-host.com
-node001.example-host.com
+$ srun --partition topola --account XXX --ntasks=4 hostname
+t5-13.hpc.icm.edu.pl
+t5-14.hpc.icm.edu.pl
+t5-13.hpc.icm.edu.pl
+t5-13.hpc.icm.edu.pl
 ```
 
 The command ran 4 times, once per task.
 
-> **Limitation:** `srun` keeps your terminal busy until the job finishes. If you log out or lose your connection, the job dies. For real work, use batch jobs (next part).
+> **Limitation:** `srun` keeps your terminal busy until the job finishes. If you log out or lose your connection, the job dies. For real work, use batch jobs (see below).
 
----
+### 4.2 Interactive session
 
-## Part 4: Batch Jobs with `sbatch`
+Directly submitting a job using `srun` can be useful, but it's more useful to be able to get a terminal on a compute node and interactively run some commands.
+Essentially, we'd like to `ssh` from the login node onto a compute node (within the constraints of the slurm queue).
+
+To get an interactive session, launch `bash` via `srun`, additionally passing the `--pty` option:
+
+```bash
+$ srun --partition topola --account XXX --pty bash -l
+==========================================
+SLURM_JOB_ID = 123456
+SLURM_JOB_NODELIST = t5-11
+==========================================
+```
+
+Notice that the prompt has changed.
+You're now running on the compute node.
+You can confirm this by executing `hostname` once again.
+
+Press `ctrl + D` to log out (back to the login node).
+
+## 5. Modules
+
+Now that we are on the compute node, we can do some useful work.
+Usually, we need to use some software installed on the cluster.
+HPC clusters usually have loads of different tools and codes available, often with conflicting versions or dependencies.
+To help manage this zoo, software is made available through **modules**, which must be explicitly loaded for the software to become available (opt-in model).
+
+### 5.1 Viewing available modules
+
+Start a new interactive session.
+To view the list of available modules, call:
+
+```bash
+$ module av
+------------------------------------------------------------------------------------------------------------ /apps/modulefiles -------------------------------------------------------------------------------------------------------------
+apps/abinit/10.0.9            apps/fluent/23.1       apps/lammps/20230802.3        apps/osu-micro-benchmarks/7.4/intel-oneapi-mpi  apps/vasp/5.4.4                                   common/mpi/mpich/4.2.3         
+apps/amber/24                 apps/fluent/24.2       apps/libnsl/2.0.1             apps/osu-micro-benchmarks/7.4/mpich             apps/vasp/6.5.0                                   common/mpi/openmpi/5.0.3       
+apps/anaconda/2024-10         apps/fluent/25.2       apps/lumerical/252            apps/osu-micro-benchmarks/7.4/openmpi           apps/vasp/6.6.0                                   common/netcdf-c/4.9.2          
+apps/ansys/23.1               apps/gaussian/09/E.01  apps/mathematica/14.1         apps/qgis/3.34.0                                apps/vasp/6.6.1                                   common/netcdf-fortran/4.6.1    
+apps/ansys/24.2               apps/gaussian/16/C.02  apps/mathematica/15.0         apps/quantum-espresso/7.2                       apps/wannier90/3.1.0                              common/netlib-scalapack/2.2.0  
+apps/bagel/1.2.2              apps/gnuplot/6.0.0     apps/matlab/R2022a            apps/quantum-espresso/7.3.1                     common/bedtools2/2.31.1                           common/openblas/0.3.26         
+apps/cp2k/2024.1              apps/grads/2.2.3       apps/module_permission_check  apps/quantum-espresso/7.4.1                     common/compilers/gcc/8.5.0                        common/parmetis/4.0.3          
+apps/dalton/2020.0            apps/gromacs/2023      apps/ninja/1.11.1             apps/quantum-espresso/7.5                       common/compilers/gcc/13.2.0                       common/samtools/1.19.2         
+apps/dalton/master            apps/gromacs/2024.1    apps/nwchem/7.2.3             apps/quantumatk/2025.06                         common/compilers/intel-oneapi-compilers/2024.1.0  common/trilinos/15.1.1         
+apps/dftbplus/23.1            apps/gromacs/2026.4    apps/openfoam/2106_220610     apps/r/4.4.0                                    common/fftw/3.3.10                                qgis-environment               
+apps/dftd4/3.5.0              apps/jdftx/1.7.0       apps/openmx/3.9               apps/runner2/2.0                                common/hdf5/1.14.3                                
+apps/dl-poly/5.1.0            apps/julia/1.10.2      apps/orca/avx2-6.0.1          apps/siesta/5.2.1                               common/intel-oneapi-mkl/2024.0.0                  
+apps/elk/8.3.22               apps/kim-api/2.4.1     apps/orca/avx2-6.1.0          apps/siesta/5.4.1                               common/libxc/6.2.2                                
+apps/fhi-aims/fhi-aims240507  apps/kokkos/4.2.01     apps/osmesa/11.2.0            apps/subread/2.0.6                              common/mpi/intel-oneapi-mpi/2021.14.0 
+```
+
+### 5.2 Loading modules
+
+To load a module, use `module load`.
+We'll use a compiler as an example.
+To print the version of `g++` (C++ compiler) call:
+
+```bash
+g++ --version
+```
+
+Now load the following module:
+
+```bash
+module load common/compilers/gcc/13.2.0
+```
+
+Check the version of `g++` once again - is it the same?
+
+You can also explicitly print the loaded modules by calling `module list`.
+
+## 6. Batch jobs
 
 A **batch job** is a bash script with some special comment lines at the top that tell Slurm what you need. You submit it, and Slurm runs it when resources are free, even if you've logged off.
 
-### 4.1 Write your first batch script
+### 6.1 Write your first batch script
 
 Create a file called `hello.sh`:
 
@@ -228,13 +283,14 @@ $ nano hello.sh
 Paste in:
 
 ```bash
-#!/bin/bash
-#SBATCH --job-name=hello          # A name for your job
-#SBATCH --partition=debug         # Which partition to use
-#SBATCH --time=00:05:00           # Max run time (HH:MM:SS)
-#SBATCH --ntasks=1                # Number of tasks (processes)
-#SBATCH --mem=1G                  # Memory for the job
-#SBATCH --output=hello_%j.out     # Output file (%j = job ID)
+#!/bin/bash -l
+#SBATCH --job-name hello         # A name for your job
+#SBATCH --partition topola       # Which partition to use
+#SBATCH --account XXX            # Which account to take the CPUh budget from
+#SBATCH --time=00:05:00          # Max run time (HH:MM:SS)
+#SBATCH --ntasks=1               # Number of tasks (processes)
+#SBATCH --mem=1G                 # Memory for the job
+#SBATCH --output=hello_%j.out    # Output file (%j = job ID)
 
 echo "Hello from Slurm!"
 echo "Job ID:       $SLURM_JOB_ID"
@@ -250,12 +306,15 @@ Save and exit (`Ctrl+O`, `Enter`, `Ctrl+X` in nano).
 
 **What's going on here?**
 
-- `#!/bin/bash` — this is a bash script.
+- `#!/bin/bash -l` — this is a bash script.
 - Lines starting with `#SBATCH` are **instructions to Slurm**. To bash they're just comments, but `sbatch` reads them.
 - **All `#SBATCH` lines must come before the first real command.** Slurm stops reading them once it hits a normal line.
 - Everything after that is a normal bash script.
 
-### 4.2 Submit it
+Notice that the provided options correspond to the once we gave earlier to `srun` directly in the command line.
+You can see a full list of the options in the [documentation]](https://slurm.schedmd.com/sbatch.html).
+
+### 6.2 Submit it
 
 ```bash
 $ sbatch hello.sh
@@ -493,162 +552,6 @@ JobID           JobName      State    Elapsed   TotalCPU     MaxRSS     ReqMem E
 
 > **Tip:** Some clusters also have `seff`, which prints a friendly efficiency summary: `seff 123470`. If it says "command not found", stick with `sacct`.
 
----
-
-## Part 7: Software Modules
-
-Clusters usually provide software through **environment modules**, so many versions can coexist.
-
-```bash
-$ module avail                  # List all available software
-$ module avail python           # Search for something specific
-$ module load python/3.11       # Load a specific version
-$ module list                   # Show what's loaded
-$ module unload python/3.11     # Unload one module
-$ module purge                  # Unload everything
-```
-
-**Best practice:** put `module load` lines **inside your batch script**, after the `#SBATCH` lines. That way the job always gets the same software, no matter what you had loaded when you submitted it:
-
-```bash
-#!/bin/bash
-#SBATCH --job-name=analysis
-#SBATCH --time=00:10:00
-
-module purge
-module load python/3.11
-
-python3 my_analysis.py
-```
-
-> Module names vary between clusters. Run `module avail` to find the right ones on `example-host.com`.
-
----
-
-## Part 8: Interactive Jobs
-
-Sometimes you want a shell **on a compute node** to test things, debug or explore, without loading the shared login node.
-
-### 8.1 Interactive shell with `srun --pty`
-
-```bash
-$ srun --partition=debug --time=00:30:00 --cpus-per-task=2 --mem=2G --pty bash
-```
-
-Your prompt will change to show a compute node:
-
-```bash
-[yourusername@node001 ~]$ hostname
-node001.example-host.com
-
-[yourusername@node001 ~]$ echo $SLURM_CPUS_PER_TASK
-2
-```
-
-Do your testing, then **leave when finished** so the resources are released:
-
-```bash
-[yourusername@node001 ~]$ exit
-```
-
-### 8.2 `salloc`
-
-`salloc` reserves resources and gives you a shell that can launch work on them with `srun`:
-
-```bash
-$ salloc --partition=debug --time=00:20:00 --ntasks=2
-salloc: Granted job allocation 123490
-
-$ srun hostname
-node002.example-host.com
-node002.example-host.com
-
-$ exit
-salloc: Relinquishing job allocation 123490
-```
-
-> **Remember:** interactive jobs use resources the whole time they're open, even if you're not typing. Always `exit` when done.
-
----
-
-## Part 9: Job Arrays — Running Many Similar Jobs
-
-Say you have 10 input files to process the same way. Instead of writing 10 scripts, use **one** script with a **job array**.
-
-### 9.1 Create some input files
-
-```bash
-$ mkdir -p inputs
-$ for i in $(seq 1 10); do echo "This is input number $i" > inputs/input_$i.txt; done
-$ ls inputs
-input_1.txt  input_10.txt  input_2.txt  ...
-```
-
-### 9.2 Write the array script — `array.sh`
-
-```bash
-#!/bin/bash
-#SBATCH --job-name=array_demo
-#SBATCH --partition=debug
-#SBATCH --time=00:05:00
-#SBATCH --mem=500M
-#SBATCH --array=1-10
-#SBATCH --output=logs/%x_%A_%a.out
-
-# Each copy of this script gets a different SLURM_ARRAY_TASK_ID (1, 2, ... 10)
-INPUT=inputs/input_${SLURM_ARRAY_TASK_ID}.txt
-
-echo "Array task $SLURM_ARRAY_TASK_ID running on $(hostname)"
-echo "Processing $INPUT"
-
-# "Process" the file: count its words and save the result
-wc -w "$INPUT" > results_${SLURM_ARRAY_TASK_ID}.txt
-```
-
-Create the logs folder first. **Slurm will not create it for you**, and the job will fail silently without it:
-
-```bash
-$ mkdir -p logs
-$ sbatch array.sh
-Submitted batch job 123500
-```
-
-### 9.3 Watch and check
-
-```bash
-$ squeue -u $USER
-  JOBID PARTITION       NAME     USER ST  TIME NODES NODELIST(REASON)
-123500_1    debug array_de  yourusr  R  0:02     1 node001
-123500_2    debug array_de  yourusr  R  0:02     1 node001
-...
-```
-
-When they're done:
-
-```bash
-$ ls logs/
-array_demo_123500_1.out  array_demo_123500_2.out  ...
-
-$ cat results_*.txt
-```
-
-### 9.4 Array variations
-
-```bash
-#SBATCH --array=1-100        # Tasks 1 to 100
-#SBATCH --array=0-9          # Tasks 0 to 9
-#SBATCH --array=1,4,7        # Only tasks 1, 4 and 7
-#SBATCH --array=1-100%10     # 1 to 100, but at most 10 running at once
-```
-
-Cancel one task or the whole array:
-
-```bash
-$ scancel 123500_7           # Just task 7
-$ scancel 123500             # The whole array
-```
-
----
 
 ## Part 10: Exercises
 
@@ -657,10 +560,11 @@ Try these yourself before looking at the solutions.
 **Exercise 1.** Use `sinfo` to find out: what is the default partition, and what is its time limit?
 
 **Exercise 2.** Write a batch script `whoami.sh` that:
-- is named `myinfo`,
-- runs for at most 2 minutes on the `debug` partition,
-- prints your username, the node name, the current date and the number of CPUs it was given,
-- writes output to a file named `myinfo_<jobid>.out`.
+
+- sets the job name to `myinfo`
+- runs for at most 2 minutes on the `topola` partition
+- prints your username, the node name, the current date, and the number of CPUs it was given
+- writes output to a file named `myinfo_<jobid>.out`
 
 **Exercise 3.** Submit this script and look at what happens. Why does it fail?
 
@@ -777,32 +681,12 @@ $ sacct -j <jobid> --format=JobID,State,Elapsed,MaxRSS,ReqMem
 Look at `MaxRSS` on the `.batch` line. If it shows around 300 MB while you requested 4 GB, you asked for much more than you needed. A request around 1G would be safer and fairer to others, while still leaving headroom.
 </details>
 
----
-
-## Part 11: Troubleshooting Common Problems
-
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| Job stuck in `PD` with reason `(Resources)` | Not enough free nodes right now | Wait, or ask for less (fewer CPUs, less memory, shorter time). |
-| Job stuck in `PD` with reason `(Priority)` | Other jobs are ahead of you | Wait. Shorter jobs often start sooner. |
-| `PD` with `(PartitionTimeLimit)` | Your `--time` is longer than the partition allows | Lower `--time` or use a different partition (check `sinfo`). |
-| State `TIMEOUT` | Job ran longer than `--time` | Ask for more time. |
-| State `OUT_OF_MEMORY` or "oom-kill" in output | Job used more memory than `--mem` | Ask for more memory; check `MaxRSS` in `sacct`. |
-| No output file appears | Output directory doesn't exist | `mkdir -p` the directory before submitting. |
-| `sbatch: error: invalid partition specified` | Typo or wrong partition name | Check names with `sinfo`. |
-| `command not found` inside the job | Software not loaded | Add `module load ...` to the script. |
-| `#SBATCH` options seem ignored | A command appears before them | Put all `#SBATCH` lines right after `#!/bin/bash`. |
-| Job fails instantly with "file not found" | Wrong path | Jobs start in the directory you ran `sbatch` from. Use full paths or `cd $SLURM_SUBMIT_DIR`. |
-
----
-
-## Part 12: Good Citizenship on a Shared Cluster
+## 10 Good Citizenship on a Shared Cluster
 
 - **Don't run heavy work on the login node.** Use `sbatch` or an interactive job.
 - **Ask for what you need, plus a little headroom.** Use `sacct` to check what past jobs actually used.
-- **Test small first.** Run a short version on the `debug` partition before submitting a big run.
-- **Close interactive sessions** with `exit` when you're done.
-- **Limit huge arrays** with `%`, e.g. `--array=1-1000%50`.
+- **Test small first.** Run a short version before submitting a big run.
+- **Close interactive sessions** with `exit` (`ctrl + D`) when you're done.
 - **Clean up** old output files you no longer need.
 
 ---
@@ -811,24 +695,23 @@ Look at `MaxRSS` on the `.batch` line. If it shows around 300 MB while you reque
 
 ```bash
 # Connect and copy
-ssh yourusername@example-host.com
-scp file.txt yourusername@example-host.com:~/dir/      # to cluster
-scp yourusername@example-host.com:~/dir/file.txt .     # from cluster
+ssh your_user_name@hpc.icm.edu.pl
+scp file.txt your_user_name@hpc.icm.edu.pl:~/dir/      # to cluster
+scp your_user_name@hpc.icm.edu.pl:~/dir/file.txt .     # from cluster
 
 # Cluster info
-sinfo                         # partitions and node states
-squeue -u $USER               # your jobs
-scontrol show job JOBID       # full details of one job
+sinfo                     # partitions and node states
+squeue --me               # your jobs
+scontrol show job JOBID   # full details of one job
 
 # Running jobs
-srun --pty bash               # interactive shell on a compute node
-srun hostname                 # run one command on a compute node
-sbatch script.sh              # submit a batch script
-salloc --time=00:30:00        # reserve resources interactively
+srun --pty bash           # interactive shell on a compute node
+srun hostname             # run one command on a compute node
+sbatch script.sh          # submit a batch script
 
 # Managing jobs
-scancel JOBID                 # cancel a job
-scancel -u $USER              # cancel all your jobs
+scancel JOBID             # cancel a job
+scancel -u $USER          # cancel all your jobs
 sacct -j JOBID --format=JobID,State,Elapsed,MaxRSS,ExitCode
 
 # Software
@@ -838,23 +721,18 @@ module avail / load / list / purge
 **Batch script template:**
 
 ```bash
-#!/bin/bash
-#SBATCH --job-name=myjob
-#SBATCH --partition=general
-#SBATCH --time=01:00:00
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=2G
-#SBATCH --output=%x_%j.out
-#SBATCH --error=%x_%j.err
+#!/bin/bash -l
+#SBATCH --job-name myjob
+#SBATCH --partition topola
+#SBATCH --account XXX
+#SBATCH --time 01:00:00
+#SBATCH --ntasks 1
+#SBATCH --cpus-per-task 1
+#SBATCH --mem 2G
+#SBATCH --output %x_%j.out
+#SBATCH --error %x_%j.err
 
-module purge
-module load python
-
-cd $SLURM_SUBMIT_DIR
-python3 my_script.py
+module load common/mpi/openmpi
+mpic++ -O3 -o program.x my_source.cpp
+srun ./program.x
 ```
-
----
-
-**Congratulations!** You've logged in to a cluster, explored it, run interactive and batch jobs, sized your resource requests, and used a job array. Next steps: learn about GPU jobs (`--gres=gpu:1`), job dependencies (`sbatch --dependency=afterok:JOBID`), and multi-node MPI jobs.
