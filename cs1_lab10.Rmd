@@ -1,0 +1,166 @@
+---
+number: 10
+course: Computer Science 1
+material: Instruction 10
+author: "Ł. Łaniewski-Wołłk"
+---
+
+Translation of [Instruction 11 from Podst. Prog.](info1_lab11.html).
+
+Today we will program a microcontroller.
+
+A microcontroller is a small integrated circuit that usually contains all the components needed to run small programs. These include a processor, non-volatile memory for the program, working memory for data, a clock, and input and output interfaces. Writing a program to the microcontroller's non-volatile memory is called programming the microcontroller. It is usually done by driving selected pins of the integrated circuit in a specified way, using a programmer.
+
+In this class we will use an Arduino-compatible prototyping board. Such boards integrate a microcontroller and a USB interface on a single board, and usually come with a bootloader installed at the factory. The bootloader acts as a programmer, allowing programs to be uploaded to the microcontroller's non-volatile memory through a serial interface. The Arduino bootloader has become so popular that many other companies produce microcontroller boards with it preinstalled. This allows all such boards to be programmed with the same set of tools.
+
+## Getting started
+
+Today we will use the Arduino IDE.
+
+Arduino programs have two components. In `setup()` we initialize the state of the microcontroller and all variables. The `loop()` function runs repeatedly and usually contains the main logic of the program. We can imagine the microcontroller executing the following program.
+
+```c
+// some stuff
+setup();
+while (1) {
+    loop();
+    // some stuff
+}
+```
+
+### Pins
+
+Our board has general-purpose input/output (GPIO) pins. They can be configured to read data as inputs or send data as outputs. The `pinMode(pin, type)` function sets the mode of a pin. Today we will use two modes.
+
+#### `OUTPUT`
+
+`OUTPUT` lets us set a pin to logical `0` (`LOW`) or `1` (`HIGH`). Zero corresponds to ground, while one corresponds to the operating voltage of the circuit (3 V on our board). If we connect a pin, for example pin 2, to a light as shown in the figure, we can turn it on and off with `digitalWrite(2,HIGH);` and `digitalWrite(2,LOW);`.
+
+![](figures/info1/micro/led.png)
+
+If we connect a buzzer to a pin, for example pin 10, as shown in the figure and use `tone(10,freq)`, the circuit alternates between 0 and 1 at the frequency `freq`, producing a sound.
+
+![](figures/info1/micro/buzzer.png)
+
+#### `INPUT_PULLUP`
+
+`INPUT_PULLUP` lets us check whether a pin is connected to ground (`LOW`) or not (`HIGH`). If we connect a switch to a pin, for example pin 3, and connect its other contact to ground, we can detect whether the switch is pressed by checking `digitalRead(3) == LOW`.
+
+![](figures/info1/micro/button.png)
+
+### Buzzer
+
+First, we will test the buzzer. A buzzer is a small piezoelectric speaker designed to produce tones. Connect one buzzer terminal to `GND` and the other to pin 4 (`D4`). We can then use `tone(pin, frequency, duration)` to output a square wave of the specified frequency on the pin, and `delay(duration)` to wait for the specified time.
+
+```c
+void setup() {
+    pinMode(4, OUTPUT);
+}
+
+void loop() {
+    tone(4, 262, 500); // C4 - 261.626 Hz
+    delay(1000);
+}
+```
+
+We can also turn on the built-in LED using `digitalWrite(...)`.
+
+```c
+void setup() {
+    pinMode(LED_BUILTIN, OUTPUT);
+    pinMode(4, OUTPUT);
+}
+
+void loop() {
+    tone(4, 262, 500); // C4 - 261.626 Hz
+    delay(1000);
+    digitalWrite(LED_BUILTIN,HIGH);
+    delay(1000);
+    digitalWrite(LED_BUILTIN,LOW);
+}
+```
+
+## Our circuit
+
+We can now connect the buttons. Each button has four terminals, two for the switch and two for the LED. The LED is connected to a current-limiting resistor inside the housing, so we will not need additional components. **Never connect an LED without a resistor.**
+
+![](figures/info1/micro/button_led.png)
+
+For each button, connect one switch terminal and one LED terminal to ground (`GND`). Connect the remaining switch terminal to a pin configured as `INPUT_PULLUP` and the remaining LED terminal to an `OUTPUT` pin. We will end up with four pairs of terminals connected to pins from `D10` to `A3`, and a chain of terminals connected to ground. Connect pins 10, 12, 14 (`A0`), and 16 (`A2`) to the LEDs in the buttons, and pins 11, 13, 15, and 17 (`A3`) to the switches. As before, we will use pin 4 for the buzzer.
+
+![](figures/info1/micro/complete.png)
+
+First, configure all the pins we will use.
+
+```c
+void setup() {
+    pinMode(10, OUTPUT);       // D10 - LED 1
+    pinMode(11, INPUT_PULLUP); // D11 - Switch 1
+    pinMode(12, OUTPUT);       // D12 - LED 2
+    pinMode(13, INPUT_PULLUP); // D13 - Switch 2
+    pinMode(14, OUTPUT);       // A0  - LED 3
+    pinMode(15, INPUT_PULLUP); // A1  - Switch 3
+    pinMode(16, OUTPUT);       // A2  - LED 4
+    pinMode(17, INPUT_PULLUP); // A3  - Switch 4
+    pinMode(4, OUTPUT);        // D4  - Buzzer
+}
+
+void loop() {
+
+}
+```
+
+### Buttons
+
+We can now handle the buttons.
+
+```c
+void loop() {
+    for(int i=0;i<4;i++) {
+        int switch_pin = i*2+11;
+        int led_pin = i*2+10;
+        if (digitalRead(switch_pin) == LOW) {
+            digitalWrite(led_pin,HIGH);
+        } else {
+            digitalWrite(led_pin,LOW);
+        }
+    }
+}
+```
+
+Use `tone(pin, frequency)` and `noTone(pin)` to make a sound when a button is pressed. Create an array of the frequencies you want to play.
+
+### Press the button
+
+We can detect whether a button is pressed using `digitalRead(switch_pin) == LOW`. Declare the function `keydown(k)`.
+
+```c
+void keydown(int k) {
+    int led_pin = k*2+10;
+    digitalWrite(led_pin,HIGH);
+    delay(1000);
+    digitalWrite(led_pin,LOW);
+}
+```
+
+Modify `loop` so that `keydown` is called **once** when the button is pressed.
+
+## Games
+
+### Memory
+
+Today's main task is to write a small game.
+
+- Generate a random sequence of five button indices using `random(4)` and store it in an array.
+- Play back the sequence by lighting up the corresponding buttons and sounding tones.
+- The player must repeat the sequence. If they make a mistake, play a sad melody. If they complete the sequence correctly, play a fanfare.
+
+Once everything works, modify the code so that the sequence starts with one element and grows each time the player repeats it correctly.
+
+### Speed (optional)
+
+Try writing a game in which a random button lights up and the player must press it before it goes out. Each successive button stays lit for less time, and the intervals between them become shorter.
+
+### Multi-speed (optional)
+
+Modify the previous game so that any combination of buttons lights up and the player must press them all before they go out.
